@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-r from-indigo-500 to-purple-600 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="text-center">
+
+  <!-- Quiz Logo -->
+  <div class="flex justify-center mb-4">
+    <div class="w-16 h-16 bg-indigo-600 text-white flex items-center justify-center rounded-full text-3xl shadow">
+      📝
+    </div>
+  </div>
+
+  <!-- Quiz Title -->
+  <h1 class="text-3xl font-bold text-gray-800 mb-1">
+    Online MCQ Test
+  </h1>
+
+  <p class="text-gray-500 mb-6">
+    IT & Web Fundamentals Assessment
+  </p>
+
+  <!-- Instructions Box -->
+  <div class="bg-gray-100 rounded-lg p-4 text-left mb-6 text-sm">
+    <p class="mb-2">📌 <strong>Total Questions:</strong> 6</p>
+    <p class="mb-2">⏱️ <strong>Time Limit:</strong> 2 min</p>
+    <p class="mb-2">✅ <strong>Marking:</strong> +1 for correct</p>
+    <p>🚫 <strong>Note:</strong> Do not refresh during the test</p>
+  </div>
+
+  <!-- Start Button -->
+  <button
+    onclick="startQuiz()"
+    class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold text-lg hover:bg-green-700 transition">
+    Start Test
+  </button>
+
+  <!-- Footer -->
+  <p class="text-xs text-gray-400 mt-4">
+    © 2026 Online Examination System
+  </p>
+
+</div>
+
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden">
+      <h2 id="question" class="text-lg font-semibold mb-4"></h2>
+
+      <form id="options" class="space-y-2"></form>
+
+      <p id="error" class="text-red-500 text-sm mt-2 hidden"></p>
+
+      <button onclick="nextQuestion()" class="mt-4 w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+        Next
+      </button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">🏆 Quiz Completed</h2>
+      <p id="scoreText" class="text-lg mb-6"></p>
+      <button onclick="location.reload()" class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700">
+        Restart Quiz
+      </button>
+    </div>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const quizData = [
+      {
+        question: "What does HTML stand for?",
+        options: [
+          "Hyper Text Markup Language",
+          "High Text Machine Language",
+          "Hyperlinks Text Mark Language",
+          "None of the above"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which of the following is an operating system?",
+        options: [
+          "Ms Word",
+          "Linux",
+          "Goggle",
+          "None of the above"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which language is mainly used for web?",
+        options: [
+          "c",
+          "Java",
+          "Html",
+          "Both B and C"
+        ],
+        answer: 0
+      },
+      {
+        question: "What is the full form of CPU?",
+        options: [
+          "Central processing Unit",
+          "Computer processing",
+          "Hyperlinks Text Mark Language",
+          "None of the above"
+        ],
+        answer: 0
+      },
+      {
+        question: "Which language is used for styling web pages?",
+        options: ["HTML", "JQuery", "CSS", "XML"],
+        answer: 2
+      },
+      {
+        question: "Which is not a JavaScript framework?",
+        options: ["React", "Angular", "Django", "Vue"],
+        answer: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const errorEl = document.getElementById("error");
+    const scoreText = document.getElementById("scoreText");
+
+    function startQuiz() {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      errorEl.classList.add("hidden");
+      optionsEl.innerHTML = "";
+
+      const q = quizData[currentQuestion];
+      questionEl.textContent = `Q${currentQuestion + 1}. ${q.question}`;
+
+      q.options.forEach((option, index) => {
+        optionsEl.innerHTML += `
+          <label class="flex items-center bg-gray-100 p-2 rounded cursor-pointer">
+            <input type="radio" name="option" value="${index}" class="mr-2">
+            ${option}
+          </label>
+        `;
+      });
+    }
+
+    function nextQuestion() {
+      const selectedOption = document.querySelector('input[name="option"]:checked');
+
+      if (!selectedOption) {
+        errorEl.textContent = "⚠️ Please select an answer!";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      if (parseInt(selectedOption.value) === quizData[currentQuestion].answer) {
+        score++;
+      }
+
+      currentQuestion++;
+
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      scoreText.textContent = `You scored ${score} out of ${quizData.length}`;
+    }
+  </script>
+
+</body>
+</html>
